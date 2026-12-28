@@ -1,0 +1,39 @@
+Marjona Assistant 0.3.1
+Copyright 2026 Marjona Assistant contributors
+
+The application source and its original assets are provided under the Apache
+License, Version 2.0 as set out in LICENSE. It is supplied without warranty.
+The Windows and Linux downloads include these separate components.
+
+Vosk API 0.3.45 and the small Uzbek speech model 0.22 are from Alpha Cephei
+and contributors, Apache-2.0. The acoustic model and the engine binaries are
+not modified. This project is independent and is not endorsed by Alpha Cephei.
+https://github.com/alphacep/vosk-api
+https://alphacephei.com/vosk/models
+https://pypi.org/project/vosk/0.3.45/
+
+The upstream Vosk distributions use Kaldi and OpenFst (Apache-2.0), with
+math routines including OpenBLAS (BSD-3-Clause). Their notices and the full
+Apache text are in LICENSES. The Windows distribution also includes the
+mingw-w64 winpthreads runtime and the GCC 10 Windows runtime libraries
+libgcc_s_seh-1.dll and libstdc++-6.dll for the unmodified Vosk DLL. The
+GNU runtimes are GPL-3.0-or-later with GCC Runtime Library Exception 3.1.
+The applicable license texts and the winpthreads notices are in LICENSES.
+These are the unmodified libraries from the upstream Vosk wheel, compiled
+with the GNU toolchain. They are distributed together with independent
+modules under the GCC runtime exception, not for use as a compiler toolchain.
+https://gcc.gnu.org/git/?p=gcc.git
+https://github.com/mingw-w64/mingw-w64
+https://github.com/kaldi-asr/kaldi
+https://www.openfst.org/
+https://www.openblas.net/
+
+The Windows application links the standard Go runtime and libraries under
+their BSD-style license in LICENSES/Go-BSD.txt. This distribution has no
+third-party Go modules. The Go toolchain is not included.
+
+The only speech clip is an original synthetic Uzbek test command generated
+with eSpeak NG. No speaker recording, credentials, user profiles or operating
+system settings are needed for this test. eSpeak NG is not included.
+The Linux edition uses separately installed system Python, PyGObject, GTK,
+PulseAudio tools, X11 tools and desktop applications under their own terms.

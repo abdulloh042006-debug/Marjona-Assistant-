@@ -1,0 +1,7 @@
+/dist/
+/build/
+/windows/runtime.zip
+/linux/runtime/
+*.pyc
+__pycache__/
+/cache/

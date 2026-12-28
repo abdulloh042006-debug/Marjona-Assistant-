@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Marjona Assistant
+Comment=Offline Uzbek voice commands and drafts. Microphone starts off.
+Comment[uz]=O‘zbekcha ovozli yordamchi. Mikrofon dastlab o‘chiq.
+Exec=/usr/bin/marjona-assistant
+Icon=marjona-assistant
+Terminal=false
+Categories=Utility;Accessibility;
+StartupWMClass=marjona-assistant

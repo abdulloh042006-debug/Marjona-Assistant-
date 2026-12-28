@@ -1,0 +1,16 @@
+{
+  "README": "eaf698c00a1dd052304cd5b3c1c260bb203b31fc56c327c2ea0994a91eef5a3a",
+  "am/final.mdl": "6ad33dcadbda7c0d6156d22b675bfbe81f31c19a8c4dd2f8cb2a145876d4899b",
+  "conf/mfcc.conf": "463aa0c186e327380ad8e40f0fcb76e47cceddafc57f6d635bbce5589b43e23b",
+  "conf/model.conf": "dd7178da0e99fdbe489816c1e9702c3daa28e02accacc2993e0becb7af33b80c",
+  "graph/Gr.fst": "48e9435ab699e6e7964f9c36a3703efd37c0cbd347412fba77e5a7c6cb56f275",
+  "graph/HCLr.fst": "d3d3b56c376fd211668303982d3ae55c08d6d1100e5eb8587fb80997299cb455",
+  "graph/disambig_tid.int": "29bb9fc93542ce9ae7ba841d43928905be6404ca81b24d3870168cb6279be41c",
+  "graph/phones/word_boundary.int": "c5fd3a8dab9153b230bce38e6f74bf5a3f267f12d3d6d851c02baba6e7e2fe21",
+  "ivector/final.dubm": "afc7a118429f145afc2a36ff6ee3497a91a90c679bb9b93927693f9c7c5c03f4",
+  "ivector/final.ie": "4ea99dc884c083b6eb8e4982989da311cd805562a6f0bde432cd22ecf1714365",
+  "ivector/final.mat": "a092f5b327e7ff03d4d5c1fd264ae3018af3545549e97e7b708a49a0437a49e8",
+  "ivector/global_cmvn.stats": "ee6afb10b40fc5a02ae77d0e846d0c69857af8e6dc04ee0c4b7a36591177e96d",
+  "ivector/online_cmvn.conf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "ivector/splice.conf": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756"
+}

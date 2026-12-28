@@ -1,0 +1,75 @@
+@define-color y_text #0B1220;
+@define-color y_secondary #3A4D5F;
+@define-color y_subtle #455668;
+@define-color y_accent #006662;
+@define-color y_focus #006662;
+@define-color y_aqua #64E8E4;
+@define-color y_ink #0B1220;
+@define-color y_cloud #F0EEE9;
+@define-color y_base #F0EEE9;
+@define-color y_mist #FCFCF9;
+@define-color y_sheen #E2EFEE;
+@define-color y_surface #FAFAF7;
+@define-color y_deep #FFFFFF;
+@define-color y_side #DDEAE9;
+@define-color y_sideEnd #E9EFED;
+@define-color y_top #FFFFFF;
+@define-color y_bottom #E6EBEA;
+@define-color y_control #FAFCFB;
+@define-color y_down #E6EBEB;
+@define-color y_hover #CCE7E8;
+@define-color y_active #B6E7E7;
+@define-color y_pick #B6E7E7;
+@define-color y_edge rgba(30,69,87,.28);
+@define-color y_line rgba(26,51,77,.16);
+@define-color y_shine rgba(255,255,255,.89);
+@define-color y_shadow rgba(24,46,60,.09);
+@define-color y_track #C9D9DC;
+@define-color y_scroll #576F7F;
+@define-color y_dock1 rgba(250,251,250,.91);
+@define-color y_dock2 rgba(229,238,237,.93);
+@define-color y_danger #9A3047;
+@define-color y_bright #FFFFFF;
+@define-color y_pale #A0F5EE;
+@define-color y_ocean #44CEC9;
+@define-color y_meter #006662;
+@define-color y_calm #075F4E;
+@define-color y_warning #794200;
+@define-color y_onbg #FBE4E7;
+@define-color y_onfg #732037;
+@define-color y_onedge #A5485B;
+@define-color y_pilot #CCF2E9;
+@define-color y_card1 #FFFFFF;
+@define-color y_card2 #DEF1ED;
+/* Native GTK3. Scopes keep app surfaces independent of theme selection. */
+window.marjona.background {background-color:@y_base;background-image:linear-gradient(133deg,@y_mist,@y_base 54%,@y_sheen);color:@y_text;}
+.marjona headerbar.voice-header {padding:4px 12px;min-height:40px;background-color:@y_bottom;background-image:linear-gradient(to bottom,@y_top,@y_bottom);border-bottom:1px solid @y_line;box-shadow:inset 0 1px @y_shine;color:@y_text;}
+.marjona label {color:@y_text;text-shadow:none;}
+.marjona label.brand {font-size:17px;font-weight:800;}
+.marjona label.edition,.marjona label.eyebrow {color:@y_accent;font-size:11px;letter-spacing:1.3px;font-weight:700;}
+.marjona label.muted {color:@y_secondary;font-size:13px;}
+.marjona label.pilot {color:@y_text;background-color:@y_side;font-size:11px;font-weight:700;padding:5px 11px;border-radius:18px;border:1px solid @y_edge;}
+.marjona label.pilot.lit {background-color:@y_pilot;border-color:@y_edge;color:@y_calm;}
+.marjona .signal-card {padding:15px 20px;border-radius:19px;background-image:linear-gradient(126deg,@y_card1 0%,@y_card2 100%);border:1px solid @y_edge;box-shadow:inset 0 1px @y_shine,0 4px 8px @y_shadow;}
+.marjona label.headline {font-weight:800;font-size:26px;letter-spacing:-.4px;color:@y_text;}
+.marjona label.status {font-size:15px;color:@y_text;}
+.marjona label.signal-note {color:@y_secondary;font-size:13px;}
+.marjona label.warn,.marjona label.countdown {color:@y_warning;font-weight:700;}
+.marjona .vu trough,.marjona .vu progress {min-height:7px;border-radius:8px;border:none;box-shadow:none;}
+.marjona .vu trough {background-image:none;background-color:@y_track;}
+.marjona .vu progress {background-image:linear-gradient(to right,@y_meter,@y_ocean);background-color:@y_meter;}
+.marjona label.quote,.marjona label.guide-title {font-weight:600;font-size:20px;color:@y_text;}
+.marjona label.review {font-size:16px;color:@y_text;padding:12px 15px;}
+.marjona scrolledwindow,.marjona viewport {background-color:transparent;background-image:none;border:none;}
+.marjona button.power,.marjona button.secondary,.marjona button.approve {min-height:29px;padding:7px 16px;border-radius:13px;font-weight:700;font-size:14px;color:@y_text;border:1px solid @y_edge;background-image:linear-gradient(to bottom,@y_control,@y_down);box-shadow:inset 0 1px @y_shine;text-shadow:none;transition:background-color 120ms ease-in-out,border-color 120ms ease-in-out;}
+.marjona button.power,.marjona button.approve {background-image:linear-gradient(to bottom,@y_pale,@y_aqua);border-color:@y_ocean;box-shadow:inset 0 1px rgba(246,255,255,.6);color:@y_ink;}
+.marjona button.power label,.marjona button.approve label {color:@y_ink;}
+.marjona button.power.on {background-image:none;background-color:@y_onbg;border-color:@y_onedge;color:@y_onfg;}
+.marjona button.power.on label {color:@y_onfg;}
+.marjona button.secondary:hover,.marjona button.power:hover,.marjona button.approve:hover {border-color:@y_focus;box-shadow:inset 0 0 0 1px @y_shine;}
+.marjona button.power:active,.marjona button.secondary:active,.marjona button.approve:active {box-shadow:inset 0 1px 4px @y_shadow;}
+.marjona button:disabled {opacity:.75;}
+.marjona button:focus {outline:2px solid @y_focus;outline-offset:-3px;}
+.marjona button.power:not(.on):focus,.marjona button.approve:focus {outline-color:@y_ink;}
+.marjona button.flat {color:@y_text;font-size:13px;border-radius:9px;}
+.marjona button.flat:hover {background-image:none;background-color:@y_hover;}
