@@ -1,0 +1,254 @@
+name: Marjona Assistant 0.3.1
+"on":
+  push:
+    branches: [main]
+    paths: ['VERSION', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marjona-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.fork == false &&
+      (github.event_name == 'workflow_dispatch' || github.event.created == false)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the audited 47-file source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat VERSION)" = 0.3.1
+          test "$(git ls-files .github)" = .github/workflows/release.yml
+          source=$(git ls-tree HEAD | awk -F '\t' '$2 != ".github"' | git mktree)
+          test "$source" = b8dc580608d1b2381707f6e6b5838a8514d022f5
+          echo "Validated application tree $source"
+      - name: Install build tools on the ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends desktop-file-utils binutils
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --max-time 180 -o go.tar.gz https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go.tar.gz' | sha256sum -c -
+          tar -xzf go.tar.gz
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+          echo "GOROOT=$RUNNER_TEMP/go" >> "$GITHUB_ENV"
+          echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
+      - name: Verify and prepare pinned dependencies
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          go version
+          python3 -B tools/dependencies.py --windows
+          python3 -B tools/grammar.py
+          git diff --exit-code -- windows/commands.json
+          desktop-file-validate marjona-assistant.desktop
+      - name: Test and build
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s linux -p 'test_*.py' -q
+          (
+            cd windows
+            export CGO_ENABLED=0 GOPROXY=off
+            MARJONA_REPLAY=1 go test -trimpath -count=1 -v ./...
+            GOOS=windows GOARCH=amd64 go vet -trimpath ./...
+          )
+          python3 -B tools/build_deb.py
+          (
+            cd windows
+            CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOPROXY=off go build -trimpath -buildvcs=false -ldflags='-s -w -H windowsgui -buildid=' -o ../dist/Marjona-Assistant-0.3.1-win-x64.exe .
+          )
+          python3 -B tools/verify_release.py
+          testdir=$(mktemp -d)
+          dpkg-deb -x dist/marjona-assistant_0.3.1_amd64.deb "$testdir"
+          "$testdir/usr/bin/marjona-assistant" --self-test
+      - name: Bundle public sources, licenses and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          python3 -B - <<'PY'
+          import pathlib, subprocess, zipfile
+          paths = sorted(s for s in subprocess.check_output(
+              ["git", "ls-files", "-z"]).decode().strip("\0").split("\0")
+              if not s.startswith(".github/"))
+          if len(paths) != 47:
+              raise SystemExit("Source file count changed")
+          def bundle(label, items, prefix=""):
+              with zipfile.ZipFile("dist/Marjona-Assistant-0.3.1-"+label+".zip","x") as z:
+                  for name in items:
+                      item = zipfile.ZipInfo(prefix+name,(2026,12,28,0,0,0))
+                      item.external_attr = 0o100644 << 16
+                      item.create_system = 3
+                      z.writestr(item, pathlib.Path(name).read_bytes(), zipfile.ZIP_DEFLATED)
+          bundle("source", paths, "Marjona-Assistant-0.3.1/")
+          licenses = [s for s in paths if s in ("LICENSE","NOTICE") or s.startswith("LICENSES/")]
+          if len(licenses) != 11:
+              raise SystemExit("License file count changed")
+          bundle("licenses", licenses)
+          PY
+          cd dist
+          sha256sum Marjona-Assistant-0.3.1-win-x64.exe marjona-assistant_0.3.1_amd64.deb Marjona-Assistant-0.3.1-source.zip Marjona-Assistant-0.3.1-licenses.zip > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: marjona-0.3.1-${{ github.run_id }}
+          path: |
+            dist/Marjona-Assistant-0.3.1-win-x64.exe
+            dist/marjona-assistant_0.3.1_amd64.deb
+            dist/Marjona-Assistant-0.3.1-source.zip
+            dist/Marjona-Assistant-0.3.1-licenses.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  windows-smoke:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: marjona-0.3.1-${{ github.run_id }}
+          path: dist
+      - name: Native Windows offline engine smoke test (no microphone)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'dist/Marjona-Assistant-0.3.1-win-x64.exe').Path
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content 'dist/SHA256SUMS') -cnotcontains "$hash  Marjona-Assistant-0.3.1-win-x64.exe") { throw 'SHA256 mismatch' }
+          $p = Start-Process $exe -ArgumentList '--self-test' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Windows self-test timeout' }
+          $p.Refresh()
+          if ($p.ExitCode -ne 0) { throw "Windows self-test failed: $($p.ExitCode)" }
+          Write-Output "PASS native Windows --self-test exit 0, SHA256 $hash"
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, windows-smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: marjona-0.3.1-${{ github.run_id }}
+          path: dist
+      - name: Check tag, upload to draft, verify assets and publish
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          cd dist
+          python3 -B - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, time, urllib.request
+          from urllib.error import HTTPError, URLError
+          repo, sha = os.environ["GH_REPO"], os.environ["RELEASE_SHA"]
+          tag = "v0.3.1"
+          base = "repos/" + repo
+          files = ["Marjona-Assistant-0.3.1-win-x64.exe", "marjona-assistant_0.3.1_amd64.deb",
+                   "Marjona-Assistant-0.3.1-source.zip", "Marjona-Assistant-0.3.1-licenses.zip"]
+          names = files + ["SHA256SUMS"]
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+          require(re.fullmatch(r"[0-9a-f]{40}", sha), "Expected an exact commit")
+          require({p.name for p in pathlib.Path(".").iterdir()} == set(names), "Unexpected artifacts")
+          size, digest = {}, {}
+          for name in names:
+              f = pathlib.Path(name)
+              require(f.is_file() and not f.is_symlink() and f.stat().st_size > 0, name)
+              size[name] = f.stat().st_size
+              with f.open("rb") as stream:
+                  digest[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+          expected = "".join(digest[n] + "  " + n + "\n" for n in files)
+          require(pathlib.Path("SHA256SUMS").read_bytes() == expected.encode("ascii"), "Bad manifest")
+          require(digest[files[2]] == "a9d27077e9ec5c524a90fde87e6277c1e06f2c9ccfc477922eb53c85050cdf5a", "Source ZIP differs")
+          require(digest[files[3]] == "45ea5d6629aa88ab9540cc899d48761586f347996ae9f8119182dcc7bb4848f0", "License ZIP differs")
+          def api(path, method="GET", data=None):
+              cmd = ["gh","api",base+"/"+path,"--method",method]
+              if data is not None:
+                  cmd += ["--input","-"]
+              return json.loads(subprocess.check_output(cmd, input=json.dumps(data).encode() if data is not None else None))
+          def check_ref(ref):
+              o = api("git/ref/"+ref)
+              require(o["ref"] == "refs/"+ref and o["object"]["type"] == "commit"
+                      and o["object"]["sha"] == sha, "Ref changed: "+ref)
+          def check_assets(r, draft):
+              require(r["tag_name"] == tag and r["id"] == rid and r["draft"] == draft
+                      and r["prerelease"] == True, "Release identity changed")
+              assets = r["assets"]
+              require(len(assets) == len(names) and {a["name"] for a in assets} == set(names), "File set changed")
+              for a in assets:
+                  n = a["name"]
+                  require(a["state"] == "uploaded" and a["size"] == size[n], "Bad size for "+n)
+                  require(a.get("digest") == "sha256:"+digest[n], "Bad server SHA-256 for "+n)
+                  require(a["browser_download_url"] == "https://github.com/"+repo+"/releases/download/"+tag+"/"+n, n)
+          check_ref("heads/main")
+          require(not any(r["tag_name"] == tag for r in api("releases?per_page=100")), "Release already exists")
+          refs = api("git/matching-refs/tags/"+tag)
+          if not any(x["ref"] == "refs/tags/"+tag for x in refs):
+              api("git/refs","POST",{"ref":"refs/tags/"+tag,"sha":sha})
+          check_ref("tags/"+tag)
+          notes = """O‘zbekcha ovozli yordamchi • sinov nashri
+          Linux Mint va Ubuntu x64 uchun DEB hamda Windows x64 uchun ko‘chma EXE. Ikkalasi ham kichik Vosk modeli bilan oflayn ishlaydi. Boshlanishida mikrofon o‘chiq.
+
+          Avval SHA256SUMS bilan faylingizni tekshiring. Ilovani ochib, «Mikrofonsiz sinov»ni bosing. Tinglashni o‘zingiz yoqqach, «Yordamchi, kalkulyatorni och» deb ayting.
+
+          Linux va Windows avtomatik sinovlari, jumladan ikkala paketning mikrofonsiz tekshiruvi o‘tdi. Windows oynasi va jismoniy mikrofon alohida tekshiruv talab qiladi. EXE raqamli imzolanmagan.
+
+          Erkin diktovka tajribaviy. 7 ta sun’iy gapda 36 so‘zga 30 ta tahrir xatosi to‘g‘ri keldi (WER 83,3%). Matnni tasdiqlashdan oldin tekshiring. Ovozning o‘zi tashqi yozish, yopish yoki ko‘p bosqichli ishlarni tasdiqlamaydi.
+
+          Manba arxivi 47 ta tekshirilgan faylni o‘z ichiga oladi. Tegda nashrni tayyorlaydigan GitHub Actions fayli ham bor. Qo‘llanma va sinov tafsilotlari README.md, BUILD.md va TESTS.md fayllarida."""
+          draft = api("releases","POST",{"tag_name":tag,"target_commitish":sha,"draft":True,
+                      "prerelease":True,"name":"Marjona Assistant 0.3.1","body":notes})
+          rid = draft["id"]
+          require(draft["draft"] and draft["tag_name"] == tag and not draft["assets"], "Unexpected draft")
+          subprocess.run(["gh","release","upload",tag,*names,"--repo",repo],check=True)
+          path = "releases/" + str(rid)
+          check_assets(api(path), True)
+          check_ref("heads/main")
+          check_ref("tags/"+tag)
+          print("Verified draft, tag and all five SHA-256 digests", sha, flush=True)
+          check_assets(api(path,"PATCH",{"draft":False,"prerelease":True}), False)
+          check_ref("tags/"+tag)
+          # Anonymous download verification never uses the publisher credential.
+          for attempt in range(8):
+              try:
+                  with urllib.request.urlopen("https://api.github.com/"+base+"/releases/tags/"+tag, timeout=20) as response:
+                      public = json.load(response)
+                  if public.get("assets") and len(public["assets"]) == len(names):
+                      break
+              except (HTTPError, URLError, TimeoutError):
+                  pass
+              time.sleep(4)
+          else:
+              raise SystemExit("Public release not visible yet")
+          check_assets(public, False)
+          for a in public["assets"]:
+              name = a["name"]
+              h = hashlib.sha256()
+              length = 0
+              with urllib.request.urlopen(a["browser_download_url"], timeout=60) as r:
+                  for b in iter(lambda: r.read(262144), b""):
+                      length += len(b)
+                      require(length <= size[name], name)
+                      h.update(b)
+              require(length == size[name] and h.hexdigest() == digest[name], "Anonymous download mismatch: "+name)
+              print("Public", name, length, digest[name])
+          PY
