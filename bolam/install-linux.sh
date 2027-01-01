@@ -5,7 +5,7 @@ target="$HOME/.local/share/bolam-1.1.1"
 if [[ -e "$target" ]]; then echo "Existing candidate retained: $target"; exit 1; fi
 umask 077
 mkdir -p "$target/pet"
-cp "$src/linux/"{base.py,pet.py,mood.py,spritesheet.png,extras.png} "$target/pet/"
+cp "$src/linux/"{base.py,pet.py,mood.py,spritesheet.png,extras.png,voice_request.py,gapiring_local.py,render_catalog.py} "$target/pet/"
 /usr/bin/python3 "$target/pet/pet.py" --self-test
 git clone --depth 1 --branch v2.0.4 https://github.com/RustamovAkrom/JARVIS.git "$target/jarvis"
 cd "$target/jarvis"
@@ -13,6 +13,18 @@ test "$(git rev-parse HEAD)" = a4d4c233a036d607a164e8eee0f9a4e95352ad40
 git apply --check "$src/jarvis/bolam.patch"
 git apply "$src/jarvis/bolam.patch"
 install -m 644 "$src/jarvis/bolam_pet.py" plugins/bolam_pet.py
+install -m 644 "$src/jarvis/tts_gapiring.py" providers/tts_gapiring.py
+install -m 644 "$src/linux/gapiring_local.py" providers/gapiring_local.py
+mkdir -p providers/gapiring_runtime
+cp "$src/jarvis/gapiring_runtime/"{pocket_onnx.py,LICENSE} providers/gapiring_runtime/
+python3 - <<'PY'
+from pathlib import Path
+p=Path('providers/registry.py')
+s=p.read_text()
+assert '"tts_elevenlabs"),' in s
+p.write_text(s.replace('"tts_elevenlabs"),','"tts_elevenlabs", "tts_gapiring"),',1))
+PY
+cp "$src/jarvis/gapiring_runtime/LICENSE" "$target/pet/GAPIRING-LICENSE.txt"
 python3 -m venv .venv
 .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
 .venv/bin/python -m pip check

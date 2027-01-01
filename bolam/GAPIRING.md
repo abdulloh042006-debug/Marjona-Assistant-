@@ -1,0 +1,22 @@
+# Bolam — Gapiring Large v2 f1 ovoz integratsiyasi
+
+Asl ovoz: **Gapiring by Gapi (https://gapi.uz), an adaptation of Kyutai Pocket TTS (https://huggingface.co/kyutai/pocket-tts), CC BY 4.0**. Runtime MIT; qo'shilgan asl LICENSE saqlangan. Model muallifining repozitori https://huggingface.co/islomov/gapi-uz-gapiring-v2/tree/6d66dbee4024c3a04b0ef7c74f035ff06251d758. **Large INT8, f1 ayol, operator, neutral, normal tezlik**. Edge/Nano/eSpeak emas. Model vaznlari ZIPga kiritilmagan. Asl JARVIS/Gemini Aoede ovozi o'zgarmaydi; yangi provider faqat ixtiyoriy.
+
+## Bolam pet integratsiyasi
+- voice_request.py ni eski pet voice_request.py o'rniga qo'yish mumkin. voices/ papkasidagi 6 ta real model WAV va SHA manifestni yoniga qo'ying. Model RAM ishlatmasdan paplay/aplay orqali mavjud oltita kayfiyat gapini tez o'qiydi. Petning ovoz toggle'i o'chiq holda qolishi mumkin; faqat yoqilganda request() chaqiriladi. Bu fixed gaplar uchun caching; har biri model bilan yangi generatsiya qilingan, muallifning namunasini qayta ijro qilmaydi.
+- Dinamik yangi, qisqa matn: gapiring_local.py ni yoniga qo'ying. Model root manzili va izolyatsiyalangan Python interpreter mavjud bo'lsa, foydalanuvchining alohida ruxsatli tugmasi `request_text(text, model_root, python_path, explicitly_requested=True)` ni chaqiradi. Avtomatik gaplar bu yo'lni ishlatmasin. 1–140 lotin harflari va oddiy tinish belgisi, 20s audio max, 45s timeout; model 8 ta SHA pin bilan tekshiriladi, Linux MemAvailable >=1.5 GiB talab qilinadi; worker chiqadi va RAMni bo'shatadi. Paplay faqat mahalliy audio; eSpeak, JARVIS, internet fallback yo'q. stop() tugmasi generatsiya/playback jarayonini to'xtatadi. Native audio qurilmasida hali eshitish tekshiruvi o'tkazilmagan.
+
+## Model va runtime
+Model fayllari boshqa joyga yuborilmaydi. Bir marta rasmiy pinned repo rootidan large/bundle.json, large/tokenizer.json, to'rtta large/*_int8.onnx, large/voices/f1.npy va runtime/pocket_onnx.py ni oling. 346.4 MB atrofida. ZIPdagi worker aniq SHA256 larni tekshiradi; mos kelmasa ishlamaydi. Model root tarkibi saqlansin.
+Python 3.12 cloud sinovida numpy mavjud; onnxruntime==1.25.1, tokenizers==0.22.1. Asl MIT runtime runtime/pocket_onnx.py ham ushbu paketda (model rootga nisbatan o'z yo'lida). Qolgan rasmiy manba https://pypi.org/project/gapiring/. Alohida venv bilan foydalaning; umumiy Python muhitini o'zgartirmang. Pinned model bir marta yuklangach, hech qanday cloud/kalit/mikrofon/obuna kerak emas.
+
+## JARVIS optional provider source
+JARVIS v2.0.4 aniq tag commit a4d4c233a036d607a164e8eee0f9a4e95352ad40. `tts_gapiring.py` va `gapiring_local.py` nusxalarini providers/ ga qo'shing. providers/registry.py _MODULES["tts"] tuple ichiga "tts_gapiring" qo'shing; faqat shu. Provider ID gapiring_large. Config model_dir (yuqoridagi pinned model root), python_path (model deps o'rnatilgan absolut interpreter). Gemini Live defaulti va Aoede voice configga tegmang. JARVIS provider katalogidan faqat foydalanuvchi tanlasa ishlatiladi; bu Gemini Live ovozini almashtirish emas, optional local pipeline TTS. Joriy provider gapirish uchun bounded one-shot PCM 24kHz mono chunk generator. Uzun matn/raqamlar/Cyrillic bu eng kichik xavfsiz versiyada rad etiladi. Global provider avtomatik aktivlashtirilmaydi.
+
+Tag registry nusxasida provider contract va haqiqiy PCM sinovi o'tdi (122880 byte, 13 chunk, 6.223s). JARVIS GUI va Acer physical audio test o'tkazilmagan. 
+## Dalillar
+6/6 fixed yangi gap, neutral operator, 1.10–2.80s synthesis warm, first audio 107–217ms, 2.08–5.20s clip; 24kHz mono 16bit, no clipping. Peak ~693012KiB (677MiB). 1/1 yangi dinamik matn 3.52s, one-shot 6.98s SHA+model load bilan, 684056KiB peak. 8/8 unit tests. Audio tabiiyligi va Bolam talaffuzini foydalanuvchi sample'da eshitsin; avtomatik audio quality kafolati yo'q. 
+
+
+## Ushbu repozitoriyada sozlash
+Oldingi Bolam rasmi, sprite, animatsiya va JARVIS konfiguratsiyasi o‘zgarmaydi. O‘rnatish skripti ixtiyoriy Gapiring provider kodi va pet ovoz adapterini nusxalaydi. Modelni yuklash faqat foydalanuvchi tashabbusi bilan, yuqoridagi pinned rasmiy repo. Model root uchun `GAPIRING_MODEL_ROOT`, izolyatsiyalangan virtual muhit Python yo‘li uchun `GAPIRING_PYTHON` ni eksport qiling. `"$GAPIRING_PYTHON" "$HOME/.local/share/bolam-1.1.1/pet/render_catalog.py"` mavjud 6 ta gapni lokal generatsiya qiladi. Pet menyusida f1 ovozini yoqing; yangi matn menyusi ixtiyoriy. Matn va audio internetga yuborilmaydi. Grafik ko‘rinish avvalgidek. Native Windows build bu qo‘shimchani hozircha o‘z ichiga olmaydi. 
