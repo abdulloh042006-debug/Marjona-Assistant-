@@ -1,0 +1,5 @@
+PASS consent off
+PASS identical
+PASS small text change {'identical': False, 'changed_pixels': 158, 'changed_fraction': 0.000533, 'mse': 8.433406432748537, 'bbox': [205, 189, 219, 209]}
+PASS OCR System status: ONLINE |  | Order: 54721 |  | Balance: 125000 UZS |  | _t
+PASS OCR System status: ONLINE |  | Order: 54721 |  | Balance: 135000 UZS |  | _t

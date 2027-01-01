@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "Timorleiderman/OpticMCP",
+    "revision": "3498f2b879db2e916e5bb4d04a32e18817275557",
+    "url": "https://codeload.github.com/Timorleiderman/OpticMCP/tar.gz/3498f2b879db2e916e5bb4d04a32e18817275557",
+    "license": "MIT",
+    "sha256": "3d5acf55c063c6ecb642e8e66d05df57e5b1e5ddea8bf509d84e4cb39a467c93",
+    "bytes": 133562,
+    "archive": "Timorleiderman--OpticMCP-3498f2b879db.tar.gz"
+  },
+  {
+    "repo": "idealizing/agent-vision-mcp",
+    "revision": "bec97132288e5bbff49d43a35fc4f41b1b400d4e",
+    "url": "https://codeload.github.com/idealizing/agent-vision-mcp/tar.gz/bec97132288e5bbff49d43a35fc4f41b1b400d4e",
+    "license": "MIT",
+    "sha256": "385e3036e11f9dedb04e5a2059907cce91bab6711869a0ce5d0bad837346d3a2",
+    "bytes": 37484,
+    "archive": "idealizing--agent-vision-mcp-bec97132288e.tar.gz"
+  }
+]
