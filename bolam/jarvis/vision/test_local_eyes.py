@@ -44,7 +44,7 @@ class TestEyes(unittest.TestCase):
             self.assertEqual(r["status"],"unavailable")
     def test_live_route_no_image_upload(self):
         from types import SimpleNamespace
-        with patch("plugins._screen_eyes.capture",return_value=SimpleNamespace(image=image())):
+        with patch("plugins._screen_eyes.capture",return_value=SimpleNamespace(image=image())), patch("memory.config_manager.get_computer_permissions",return_value={"observe_screen":True}):
             result=entry.jarvis_route(SimpleNamespace(ui=SimpleNamespace(auth_locked=False)),{"angle":"screen","mode":"ocr"})
             self.assertIn("125000",result);self.assertNotIn("inline_data",result)
     def test_policy_asks_once(self):

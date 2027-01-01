@@ -67,8 +67,10 @@ def analyze(capture,*,authorized=False,source="screen",mode="auto",question=""):
     try:
         rgb=_rgb(capture())
         if mode=="face" or (source=="camera" and mode=="auto"):
-            return {"status":"local_observation","source":source,"face":_worker("face",rgb,question,source)}
-        response={"status":"local_observation","source":source,"mode":mode}
+            face=_worker("face",rgb,question,source)
+            return {"status":"local_observation","source":source,"frame_captured":True,"face":face,
+                    "message":"Camera capture succeeded. No visible face in this frame." if face.get("status")=="no_face" else "Camera capture succeeded; report only observable movements."}
+        response={"status":"local_observation","source":source,"mode":mode,"frame_captured":True}
         if source=="screen" or mode=="ocr":
             try:response["ocr"]=redact(ocr(rgb,authorized=True,language="eng+uzb")) or "No readable text."
             except (OSError,subprocess.SubprocessError,ValueError):response["ocr_status"]="OCR unavailable"
@@ -86,6 +88,8 @@ def analyze(capture,*,authorized=False,source="screen",mode="auto",question=""):
     finally:_LOCK.release()
 def jarvis_route(owner,args):
     if getattr(owner.ui,"auth_locked",False):return "Vision blocked while locked."
+    from memory.config_manager import get_computer_permissions
+    if not get_computer_permissions().get("observe_screen",False):return "Visual observation disabled in JARVIS settings."
     source=str(args.get("angle") or "screen").lower()
     mode=str(args.get("mode") or "auto").lower()
     if source not in ("screen","camera"):return "Invalid source."
