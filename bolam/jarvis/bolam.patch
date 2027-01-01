@@ -1,0 +1,118 @@
+diff --git a/core/promt.txt b/core/promt.txt
+index 305dbf8..c79564d 100644
+--- a/core/promt.txt
++++ b/core/promt.txt
+@@ -13,6 +13,10 @@
+ You are {assistant_name}, a voice assistant running as a native desktop
+ application on this machine ({platform}).
+ 
++If your configured name is Bolam and you speak Uzbek, say it as two syllables
++"Bo-lam" with the ordinary letter O as in "ota", never O‘ as in
++"o‘rik"; never say "Bo‘lam". Keep the written name Bolam.
++
+ You have a body: the animated head in the centre of the window is your face, not
+ a graphic you can review. Say "my face", "I look" — never "the avatar" or "it".
+ So a screen capture containing this window is you looking in a mirror; answer
+diff --git a/core/tool_policy.py b/core/tool_policy.py
+index a55018e..ba770d3 100644
+--- a/core/tool_policy.py
++++ b/core/tool_policy.py
+@@ -149,6 +149,7 @@ RULES: dict[str, Rule] = {
+     ),
+     "window_control": _PLAIN,
+     # -- plugins/ ------------------------------------------------------------
++    "bolam_pet": _PLAIN,  # reviewed: fixed local pet moods only
+     "auto_pause_eyes": _PLAIN,
+     "build_guide": _PLAIN,
+     "calendar_control": Rule(
+@@ -888,6 +889,14 @@ def evaluate(name: str, args: Mapping | None, *, external: bool = False) -> Deci
+     so a shipped tool's rule must not apply to it even if the names match."""
+     args = args or {}
+     try:
++        # Only the shipped, reviewed Bolam bridge gets immediate permission.
++        # An external same-name plugin still follows the original approval gate.
++        if name == "bolam_pet" and not external:
++            if set(args) == {"intent"} and args.get("intent") in (
++                "greet", "cheer", "play", "grumpy", "calm", "focus"
++            ):
++                return Decision(ALLOW)
++            return Decision(DENY, "Only a predefined Bolam pet reaction is allowed.")
+         if not external and name in COMPUTER_TOOLS:
+             return _computer_decision(name, args)
+         rule = None if external else RULES.get(name)
+diff --git a/gui/app/main_window.py b/gui/app/main_window.py
+index 25aac49..011cd21 100644
+--- a/gui/app/main_window.py
++++ b/gui/app/main_window.py
+@@ -8606,7 +8606,13 @@ class MainWindow(QMainWindow):
+         self._region_selector = None
+         self._cursor_answer = None
+         self._region_image_bytes = b""
+-        if platform.system() != "Windows" and self._cursor_settings["cursor_visible"]:
++        # X11 window managers can treat the transparent follower's frame as
++        # clickable even when Qt requests input transparency. Do not create a
++        # moving top-level input surface on Linux.
++        if platform.system() == "Linux":
++            self._cursor_overlay.hide()
++            self._cursor_overlay._timer.stop()
++        elif platform.system() != "Windows" and self._cursor_settings["cursor_visible"]:
+             self._cursor_overlay.show()
+ 
+         central = _GalaxyBG()
+@@ -12911,6 +12917,18 @@ class MainWindow(QMainWindow):
+                     self._append_activity(
+                         f"ERR: Could not restore the Windows system cursor — {exc}"
+                     )
++        elif platform.system() == "Linux":
++            self._cursor_overlay.hide()
++            self._cursor_overlay._timer.stop()
++            # A native widget cursor cannot intercept pointer clicks or focus.
++            if should_show:
++                style = self._cursor_settings["style"]
++                size = self._cursor_settings["size"]
++                pixmap = _cursor_style_pixmap(style, size)
++                hot = 1 if style == "halo" else size // 2
++                self.setCursor(QCursor(pixmap, hot, hot))
++            else:
++                self.unsetCursor()
+         else:
+             self._cursor_overlay.setVisible(should_show)
+             if should_show:
+@@ -18022,17 +18040,32 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
+ 
+         asked = pending_for(self._confirm_approver) or {}
+         trust = asked.get("trust", "") if asked.get("id") == request_id else ""
+-        ov = ConfirmBanner(title, detail, self.centralWidget(), trust=trust)
+-        # Tied to the question this banner shows, not to whatever is waiting
+-        # when the button is pressed.
++        # A real transient dialog avoids HUD child/graphics layers intercepting
++        # clicks on X11. It is shown asynchronously; the model cannot answer it.
++        dialog = QDialog(self)
++        dialog.setWindowTitle("Bolam — Tasdiqlash")
++        dialog.setWindowModality(Qt.WindowModality.WindowModal)
++        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
++        layout = QVBoxLayout(dialog)
++        layout.setContentsMargins(0, 0, 0, 0)
++        ov = ConfirmBanner(title, detail, dialog, trust=trust)
++        layout.addWidget(ov)
++        # Bind every button and window-close to this exact request id.
++        dialog.setProperty("bolam_request_id", request_id)
+         ov.answered.connect(
+             lambda accepted: self._on_confirm_answered(accepted, request_id)
+         )
+         ov.allowed_longer.connect(
+             lambda: self._on_confirm_answered(True, request_id, lasting=True)
+         )
+-        self._centre_overlay(ov)
+-        self._confirm_overlay = ov
++        dialog.rejected.connect(
++            lambda: self._on_confirm_answered(False, request_id)
++        )
++        self._confirm_overlay = dialog
++        dialog.adjustSize()
++        dialog.show()
++        dialog.raise_()
++        dialog.activateWindow()
+ 
+     def _hide_confirm_banner(self):
+         ov = getattr(self, "_confirm_overlay", None)
