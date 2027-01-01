@@ -8,6 +8,8 @@ from .eyes_router import ocr,compare
 from .optic_diff import motion
 ROOT=Path(os.environ.get("JARVIS_VISION_ROOT",str(Path.home()/".local/share/jarvis-vision-eyes")))
 _LOCK=threading.Lock()
+def camera_alias(value):
+    return isinstance(value,str) and value.strip().casefold().rstrip(":") in {"camera","kamera","webcam","web camera","veb kamera","camera app","kamerani","камера","веб камера","веб-камера","камеру"}
 def available_kib():
     try:
         return int(next(x.split()[1] for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:")))
@@ -96,7 +98,13 @@ def jarvis_route(owner,args):
     def capture():
         if source=="camera":
             from actions.screen_processor import _capture_camera
-            return _capture_camera()[0]
+            frame,mime=_capture_camera()
+            # Explicit local one-frame preview only; never stream, record or upload.
+            preview=getattr(owner.ui,"show_camera_frame",None)
+            if callable(preview):
+                try:preview(frame)
+                except (RuntimeError,AttributeError):pass
+            return frame
         from plugins._screen_eyes import capture as screen_capture
         return screen_capture().image
     result=analyze(capture,authorized=True,source=source,mode=mode,question=str(args.get("text","")))

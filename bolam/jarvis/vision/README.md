@@ -20,3 +20,6 @@ Run `python3 bolam/jarvis/vision/install_vision.py /absolute/path/to/JARVIS` for
 
 ## Owner-controlled standing local vision permission (optional)
 Public installations start with no stored grant. To opt in yourself on your own device, run from the installed JARVIS source directory with the same profile as JARVIS: `python -m actions.vision_local.consent grant`. Run `python -m actions.vision_local.consent revoke` to remove both grants or `status` to view them. The application-wide Observe screen control still overrides this opt-in; locked sessions, remote/background requests and nested tools cannot use it. The consent file is private to the active local profile and never included in GitHub. The native app does not pass model-supplied arguments as approval. The camera is one frame per explicit request, never a background stream.
+
+## Generic Camera command
+A generic Camera/Kamera/Webcam launch request is routed through the same consent-gated local screen_process tool, rather than xdg-open. Its original tool response ID/name is preserved for Gemini. The app displays a temporary local preview for six seconds; no stream, file, raw image upload, or indefinite pixel retention. A named external app such as Cheese remains a separate application. Plain unresolved Linux app labels no longer reach xdg-open's URI handler.
