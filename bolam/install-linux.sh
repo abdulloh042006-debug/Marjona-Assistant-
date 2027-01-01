@@ -12,6 +12,7 @@ cd "$target/jarvis"
 test "$(git rev-parse HEAD)" = a4d4c233a036d607a164e8eee0f9a4e95352ad40
 git apply --check "$src/jarvis/bolam.patch"
 git apply "$src/jarvis/bolam.patch"
+python3 "$src/jarvis/vision/install_vision.py" "$target/jarvis"
 install -m 644 "$src/jarvis/bolam_pet.py" plugins/bolam_pet.py
 install -m 644 "$src/jarvis/tts_gapiring.py" providers/tts_gapiring.py
 install -m 644 "$src/linux/gapiring_local.py" providers/gapiring_local.py
