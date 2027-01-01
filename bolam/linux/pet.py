@@ -3,6 +3,7 @@
 import argparse, math, random, time, os, fcntl, subprocess, json
 from pathlib import Path
 from collections import deque
+import voice_request as gapiring_voice
 from mood import Mood, read_bridge
 from PIL import Image, ImageOps
 from base import Pet, read_atlas, clamp, region_for, Gtk, Gdk, GLib
@@ -41,7 +42,7 @@ class Adventure(Pet):
         self.phase='ground';self.site=None;self.site_side='right';self.local_x=0
         self.next_event=time.monotonic()+4;self.until=0;self.ball=None;self.reentry=None
         self.drag_points=deque(maxlen=12);self.demo2=demo;self.trace=[]
-        self.voice_id='marjona-voice-v03';self.last_click=0;self.mood=Mood();self.bridge_enabled=True;self.bridge_last="";self.bridge_check=0
+        self.voice_id='marjona-voice-v03';self.last_click=0;self.mood=Mood();self.bridge_enabled=True;self.bridge_last="";self.bridge_check=0;self.gapiring_enabled=False
         super().__init__(atlas,size,'wander',False)
         self.mode='adventure';self.win.set_title('Bolam Desktop Pet 1.0')
         self.next_event=time.monotonic()+3
@@ -58,7 +59,29 @@ class Adventure(Pet):
     def trace_event(self,event):
         self.trace.append(event)
         if self.demo2:print(f'{event}: {self.x:.0f},{self.y:.0f}',flush=True)
-    def say_kind(self,k,secs=3.5):self.say(self.mood.pick(k,BUBBLES.get(k,BUBBLES['idle'])),secs)
+    def say_kind(self,k,secs=3.5):
+        self.say(self.mood.pick(k,BUBBLES.get(k,BUBBLES['idle'])),secs)
+        phrase={'hello':'hello','click':'hello','fling':'grumpy','jump':'play','sit':'focus','return':'return'}.get(k)
+        if self.gapiring_enabled and phrase:
+            gapiring_voice.request(phrase)
+    def toggle_gapiring(self):
+        self.gapiring_enabled=not self.gapiring_enabled
+        if not self.gapiring_enabled:gapiring_voice.stop()
+        self.say('Gapiring f1 yoqildi. Ovoz sinovini bosing.' if self.gapiring_enabled else 'Pet ovozi o‘chirildi.')
+    def gapiring_demo(self):
+        if self.gapiring_enabled:gapiring_voice.request('hello')
+        else:self.say('Avval Gapiring f1 ovozini yoqing.')
+    def gapiring_dynamic(self):
+        if not self.gapiring_enabled:self.say('Avval Gapiring f1 ovozini yoqing.');return
+        model=os.environ.get('GAPIRING_MODEL_ROOT','');python=os.environ.get('GAPIRING_PYTHON','')
+        if not model or not python:self.say('Gapiring model yo‘li sozlanmagan.');return
+        dialog=Gtk.Dialog(title='Gapiring f1: yangi matn',transient_for=self.win,flags=0)
+        dialog.add_buttons('Bekor qilish',Gtk.ResponseType.CANCEL,'Ayting',Gtk.ResponseType.OK)
+        entry=Gtk.Entry();entry.set_max_length(140);dialog.get_content_area().add(entry);dialog.show_all()
+        result=dialog.run();text=entry.get_text();dialog.destroy()
+        if result==Gtk.ResponseType.OK:
+            ok=gapiring_voice.request_text(text,model,python,explicitly_requested=True)
+            self.say('Gapiring f1 tayyorlanmoqda.' if ok else 'Model band, matn yoki RAM talabga mos emas.')
     def raw_move(self,x,y):
         self.x=x;self.y=y;self.win.move(int(x),int(y))
     def floor(self):a=self.area();return a.y+a.height-self.stand_foot-4
@@ -301,6 +324,9 @@ class Adventure(Pet):
         add('JARVIS bridge: yoqish/o‘chirish',self.toggle_bridge)
         add('JARVIS yo‘lini sozlash',self.edit_jarvis)
         add('JARVIS’ni ochish',self.open_jarvis)
+        add('Gapiring f1: pet ovozi yoqish/o‘chirish',self.toggle_gapiring)
+        add('Gapiring f1: ovoz sinovi',self.gapiring_demo)
+        add('Gapiring f1: yangi matn',self.gapiring_dynamic)
         menu.append(Gtk.SeparatorMenuItem())
         add('Avtomatik sarguzasht',lambda:self.choose('adventure'))
         add('Ekran bo‘ylab yurish',lambda:self.choose('wander'))
