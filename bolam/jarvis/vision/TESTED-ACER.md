@@ -3,3 +3,5 @@
 MediaPipe public portrait returned 52 blendshapes, 22.46 ms inference; blank returns no_face. Model SHA256 matches pinned official source. The public image was used locally only, not included.
 SmolVLM official INT8 ONNX graphs verified; local semantic tests: blue circle correct, red square correct, five orange circles did not return a reliable answer (2/3). Model inference 4.17–4.44s, full request 10.3–11.3s. FP32 memory-capped trial stopped at 1.7GiB and CPU BF16 trial timed out; these are not selected in the integrated INT8 route. No claimed general accuracy. Existing Gemini/Aoede remains unchanged.
 No personal frames, model weights, credentials, or user config included.
+
+Follow-up 03:43–03:47 UZT: owner explicitly chose persistent local consent. Native approved camera raw capture 640×480 (1.03s) then no_face, native screen 1366×768 (0.14s), OCR readable. Real desktop tool gateway repeated with no confirmation prompts; camera and screen both returned frame_captured=true. Remote/cloud/task gateway calls denied, file permission secure, revocation and Observe-screen override tested. 85 regression cases passed. No raw frames saved or sent. Aoede unchanged.

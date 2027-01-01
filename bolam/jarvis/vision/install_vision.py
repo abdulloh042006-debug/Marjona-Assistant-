@@ -54,4 +54,7 @@ def policy(s):
 edit(Path('main.py'),main);edit(Path('core/tool_policy.py'),policy)
 shutil.copy2(src/'test_local_eyes.py',dest/'tests/test_local_eyes.py')
 shutil.copy2(src/'test_local_eyes_gateway.py',dest/'tests/test_local_eyes_gateway.py')
+# Optional owner consent defaults OFF on every installation; no local profile is written.
+from subprocess import run
+run([sys.executable,str(src/'install_standing_consent.py'),str(dest)],check=True)
 print("LOCAL_EYES_INSTALLED",dest)
