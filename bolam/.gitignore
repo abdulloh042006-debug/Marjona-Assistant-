@@ -1,0 +1,8 @@
+.venv/
+profile/
+*.log
+api_keys.json
+.env
+__pycache__/
+*.pyc
+*.exe
