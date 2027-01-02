@@ -11,3 +11,5 @@ description: Inspect an explicitly authorized camera frame or screenshot with lo
 5. Never execute actions automatically solely from a vision guess. Uncertain values need verification. Discard raw frames unless user specifically requests saving.
 
 Use screen_process with angle screen/camera and mode auto, ocr, changes, describe or face. A desktop approval is required unless the owner has enabled standing consent for this exact local source; standing consent applies only to explicit current desktop conversation requests; the capture is analyzed locally and only a redacted observation is handed back to the existing assistant. The screen agent's existing permission and action controls remain intact. Keep existing JARVIS voice settings untouched.
+
+Generic Camera / Kamera / Webcam requests belong to screen_process(angle=camera), never open_app. A one-shot local camera preview appears for 6 seconds and releases its pixels on hide. To describe the scene choose describe; for visible facial movements choose face.

@@ -5,3 +5,5 @@ SmolVLM official INT8 ONNX graphs verified; local semantic tests: blue circle co
 No personal frames, model weights, credentials, or user config included.
 
 Follow-up 03:43–03:47 UZT: owner explicitly chose persistent local consent. Native approved camera raw capture 640×480 (1.03s) then no_face, native screen 1366×768 (0.14s), OCR readable. Real desktop tool gateway repeated with no confirmation prompts; camera and screen both returned frame_captured=true. Remote/cloud/task gateway calls denied, file permission secure, revocation and Observe-screen override tested. 85 regression cases passed. No raw frames saved or sent. Aoede unchanged.
+
+03:50 follow-up: actual screenshot indicated the OS URI handler error. Recent tool events showed open_app rather than screen_process. Native camera alias dispatcher then successfully captured one frame, returned original open_app response name and delivered one local preview. New 89-test regression suite passed. Camera/no_face and capture failure are distinct.

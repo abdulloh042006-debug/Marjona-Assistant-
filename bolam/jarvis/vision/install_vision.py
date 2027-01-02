@@ -57,4 +57,5 @@ shutil.copy2(src/'test_local_eyes_gateway.py',dest/'tests/test_local_eyes_gatewa
 # Optional owner consent defaults OFF on every installation; no local profile is written.
 from subprocess import run
 run([sys.executable,str(src/'install_standing_consent.py'),str(dest)],check=True)
+run([sys.executable,str(src/"install_camera_alias.py"),str(dest)],check=True)
 print("LOCAL_EYES_INSTALLED",dest)
