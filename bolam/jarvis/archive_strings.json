@@ -1,0 +1,262 @@
+{
+  "AI Archive": [
+    "AI arxivi",
+    "Архив ИИ"
+  ],
+  "Choose a model for one request. Voice and camera permissions stay unchanged.": [
+    "Bitta so‘rov uchun model tanlang. Ovoz va kamera ruxsatlari o‘zgarmaydi.",
+    "Выберите модель для одного запроса. Настройки голоса и камеры сохранятся."
+  ],
+  "Local archive folder": [
+    "Mahalliy arxiv papkasi",
+    "Локальная папка архива"
+  ],
+  "Browse models, source code and skills.": [
+    "Modellar, dastur kodi va skilllarni ko‘ring.",
+    "Просмотр моделей, исходного кода и навыков."
+  ],
+  "Browse": [
+    "Tanlash",
+    "Обзор"
+  ],
+  "Read catalog": [
+    "Katalogni o‘qish",
+    "Читать каталог"
+  ],
+  "CPU models": [
+    "CPU modellari",
+    "Модели для ЦП"
+  ],
+  "All models": [
+    "Barcha modellar",
+    "Все модели"
+  ],
+  "Server candidates": [
+    "Server modellari",
+    "Модели для сервера"
+  ],
+  "Priority skills": [
+    "Ustuvor skilllar",
+    "Избранные навыки"
+  ],
+  "All skills": [
+    "Barcha skilllar",
+    "Все навыки"
+  ],
+  "Source code": [
+    "Dastur kodi",
+    "Исходный код"
+  ],
+  "Datasets": [
+    "Ma’lumotlar to‘plamlari",
+    "Наборы данных"
+  ],
+  "Filter by name or category": [
+    "Nom yoki tur bo‘yicha qidirish",
+    "Поиск по названию или виду"
+  ],
+  "Type one short request": [
+    "Qisqa so‘rov kiriting",
+    "Введите короткий запрос"
+  ],
+  "Run once on CPU": [
+    "CPU’da bir marta ishlatish",
+    "Один запуск на ЦП"
+  ],
+  "Results stay here. Check model answers. Skills and source code never run.": [
+    "Natija shu yerda qoladi. Javobni tekshiring. Skill va arxivdagi kod ishga tushmaydi.",
+    "Результат остаётся здесь. Проверяйте ответы. Навыки и код не запускаются."
+  ],
+  "Select a local folder, then read its catalog. No automatic downloads.": [
+    "Mahalliy papkani tanlang va katalogni o‘qing. Avtomatik yuklash yo‘q.",
+    "Выберите локальную папку и прочтите каталог. Автозагрузки нет."
+  ],
+  "Enter one line of text, up to 512 characters.": [
+    "Bir qatorda 512 belgigacha yozing.",
+    "Введите одну строку до 512 символов."
+  ],
+  "Missing locally": [
+    "Diskda yo‘q",
+    "Нет на диске"
+  ],
+  "Catalog only": [
+    "Faqat katalog",
+    "Только каталог"
+  ],
+  "Present": [
+    "Diskda bor",
+    "На диске"
+  ],
+  "Available RAM required": [
+    "Kerakli bo‘sh RAM",
+    "Нужно свободной памяти"
+  ],
+  "Check server…": [
+    "Serverni tekshirish…",
+    "Проверить сервер…"
+  ],
+  "Requires an approved, free server. No local execution.": [
+    "Faqat tasdiqlangan bepul serverda ishlaydi. Mahalliy ishga tushmaydi.",
+    "Нужен одобренный бесплатный сервер. Локальный запуск отключён."
+  ],
+  "No reviewed runtime for this entry.": [
+    "Bu tur uchun tekshirilgan ijro muhiti yo‘q.",
+    "Для этой записи нет проверенной среды выполнения."
+  ],
+  "Review text…": [
+    "Matnni ko‘rish…",
+    "Просмотреть текст…"
+  ],
+  "Verify SHA-256": [
+    "SHA-256 ni tekshirish",
+    "Сверить SHA-256"
+  ],
+  "Display one verified MIT document as untrusted plain text?": [
+    "MIT litsenziyasi tekshirilgan hujjatni ishonchsiz oddiy matn sifatida ko‘rsataymi?",
+    "Показать один проверенный документ MIT как недоверенный простой текст?"
+  ],
+  "Server requests require Online mode.": [
+    "Server uchun Online rejimi kerak.",
+    "Для сервера нужен режим Online."
+  ],
+  "Send only this text once to the approved free server?": [
+    "Tasdiqlangan bepul serverga faqat shu matnni bir marta yuboraymi?",
+    "Отправить только этот текст один раз на одобренный бесплатный сервер?"
+  ],
+  "Working…": [
+    "Bajarilmoqda…",
+    "Выполняется…"
+  ],
+  "Operation unavailable. No automatic retry.": [
+    "Amal bajarilmadi. Avtomatik qayta urinish yo‘q.",
+    "Операция недоступна. Автоповтора нет."
+  ],
+  "models": [
+    "model",
+    "моделей"
+  ],
+  "datasets": [
+    "to‘plam",
+    "наборов"
+  ],
+  "skills": [
+    "skill",
+    "навыков"
+  ],
+  "priority": [
+    "ustuvor",
+    "избранных"
+  ],
+  "code": [
+    "kod",
+    "архивов кода"
+  ],
+  "present locally": [
+    "diskda bor",
+    "на диске"
+  ],
+  "Server receipt": [
+    "Server topshiriq raqami",
+    "Идентификатор задания"
+  ],
+  "Configure an exact server model and a zero budget first.": [
+    "Avval serverdagi aniq model va nol byudjetni sozlang.",
+    "Сначала укажите точную модель сервера и нулевой бюджет."
+  ],
+  "Registry unavailable. Check the local folder and v1 hand-off.": [
+    "Registr yo‘q. Mahalliy papkani va v1 katalog fayllarini tekshiring.",
+    "Реестр недоступен. Проверьте папку и файлы каталога v1."
+  ],
+  "File digest mismatch.": [
+    "Fayl nazorat summasi mos kelmadi.",
+    "Контрольная сумма не совпадает."
+  ],
+  "Invalid archive metadata.": [
+    "Arxiv ma’lumotlarida xato.",
+    "Ошибка в метаданных архива."
+  ],
+  "Use a shorter prompt. FLAN allows 63 input tokens.": [
+    "So‘rovni qisqartiring. FLAN uchun chegara 63 token.",
+    "Сократите запрос до 63 токенов для FLAN."
+  ],
+  "Choose an absolute local archive folder.": [
+    "Mahalliy papkaning to‘liq yo‘lini tanlang.",
+    "Укажите полный путь к локальному архиву."
+  ],
+  "Show top match in the catalog": [
+    "Birinchi natijani katalogda ko‘rish",
+    "Открыть первый результат в каталоге"
+  ],
+  "Snapshot": [
+    "To‘plam",
+    "Снимок"
+  ],
+  "Find skills on CPU": [
+    "CPU’da skill izlash",
+    "Найти навыки на ЦП"
+  ],
+  "Answer on CPU": [
+    "CPU’da javob olish",
+    "Ответить на ЦП"
+  ],
+  "Rank priority skills by name and category.": [
+    "Ustuvor skilllarni nomi va turi bo‘yicha izlaydi.",
+    "Поиск избранных навыков по названию и виду."
+  ],
+  "Short text only. The model may be wrong.": [
+    "Faqat qisqa matn. Model xato qilishi mumkin.",
+    "Только короткий текст. Модель может ошибаться."
+  ],
+  "File": [
+    "Fayl",
+    "Файл"
+  ],
+  "Use a local cache for this archive. Mounted mirrors are disabled.": [
+    "Arxivning mahalliy nusxasini tanlang. Tarmoq disklari o‘chiq.",
+    "Выберите локальную копию архива. Сетевые диски отключены."
+  ],
+  "Insufficient cgroup headroom for a bounded CPU worker.": [
+    "Jarayon uchun ajratilgan xotira yetarli emas.",
+    "Недостаточно памяти в изолированной группе процессов."
+  ],
+  "Local worker stopped or timed out. No fallback.": [
+    "Mahalliy jarayon to‘xtadi yoki vaqt tugadi. Boshqa model tanlanmadi.",
+    "Локальный процесс остановлен или истекло время. Переключения нет."
+  ],
+  "This archive is already busy.": [
+    "Arxiv hozir band.",
+    "Архив уже занят."
+  ],
+  "Design shortlist": [
+    "Dizayn tanlovi",
+    "Дизайн"
+  ],
+  "No matches. Try another name or category.": [
+    "Natija topilmadi. Boshqa nom yoki tur kiriting.",
+    "Нет результатов. Уточните название или категорию."
+  ],
+  "Registry changed. Please refresh.": [
+    "Katalog o‘zgardi. Uni qaytadan o‘qing.",
+    "Каталог изменился. Прочтите его снова."
+  ],
+  "Media stays in the catalog until you approve a suitable server.": [
+    "Media uchun mos serverga alohida ruxsat kerak.",
+    "Для медиа требуется разрешение на подходящий сервер."
+  ],
+  "Playful replies with the local pet": [
+    "Pet bilan sho‘x suhbat",
+    "Шутливый тон с питомцем"
+  ],
+  "Direct messages via an approved connection": [
+    "Ruxsatli ulanishda bevosita xabar",
+    "Прямые сообщения через одобренный сервис"
+  ],
+  "No message transport connected.": [
+    "Xabar yuborish xizmati ulanmagan.",
+    "Сервис отправки не подключён."
+  ],
+  "Could not save local preferences.": [
+    "Mahalliy sozlamalarni saqlab bo‘lmadi.",
+    "Не удалось сохранить настройки."
+  ]
+}

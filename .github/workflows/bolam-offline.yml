@@ -1,0 +1,44 @@
+name: Bolam offline checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "bolam/**"
+      - ".github/workflows/bolam-offline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check the exact PR head without installing dependencies
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PR_HEAD"
+          echo "Verifying $PR_HEAD"
+          set -euo pipefail
+          for f in bolam/{install-linux,prepare-jarvis,prepare-launcher,verify-install,verify-release}.sh; do bash -n "$f"; done
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          for path in Path('bolam').rglob('*.py'):
+              compile(path.read_bytes(),str(path),'exec')
+          PY
+          stage="$(mktemp -d)"
+          python3 -IB bolam/prepare-pet-tone.py bolam/linux/mood.py "$stage/pet"
+          test -s "$stage/pet/bolam_local/delivery.py"
+          test -s "$stage/pet/pet_consumer.py"
+          cd bolam/jarvis
+          python3 -BS -m unittest -q test_bolam_pet
+          for suite in test_catalog test_commands test_lookup test_routing test_delivery; do
+              python3 -BS -m unittest discover -s archive_tests -p "$suite.py" -q
+          done

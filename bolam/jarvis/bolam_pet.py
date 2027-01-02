@@ -1,10 +1,7 @@
 """Optional JARVIS v2.0.4 user plugin for the Bolam companion.
 No network, subprocess, credentials, microphone, or arbitrary path input.
 """
-import json
-import os
 import random
-import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -37,22 +34,11 @@ def write_event(intent, *, home=None, now=None, choose=None):
         raise ValueError("Unknown intent")
     mood, phrases = RESPONSES[intent]
     home = Path.home() if home is None else Path(home)
-    root = home / ".bolam-bridge"
-    root.mkdir(mode=0o700, exist_ok=True)
-    if root.is_symlink() or not root.is_dir():
-        raise OSError("Bridge folder is not an ordinary directory")
+    from bolam_local import delivery
     event = {"version": 1, "id": str(uuid.uuid4()),
              "created_at": time.time() if now is None else now,
              "mood": mood, "text": (choose or random.choice)(phrases)}
-    # Same-directory temp and atomic replace prevent consumers reading a partial event.
-    fd, tmp = tempfile.mkstemp(prefix=".bolam-", suffix=".tmp", dir=root)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(event, f, ensure_ascii=False)
-        os.replace(tmp, root / "event.json")
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+    delivery.put(home, event, now=now)
     return event
 
 def run(parameters: dict, player=None, session_memory=None) -> str:
