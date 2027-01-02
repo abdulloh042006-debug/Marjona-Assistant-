@@ -1,10 +1,10 @@
 import ast
-import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 import bolam_pet as pet
+from bolam_local import delivery
 
 class Tests(unittest.TestCase):
     def test_static_metadata(self):
@@ -18,7 +18,7 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             for intent, (mood, phrases) in pet.RESPONSES.items():
                 event = pet.write_event(intent, home=home, now=1234, choose=lambda p:p[0])
-                result = json.loads((Path(home)/".bolam-bridge/event.json").read_text(encoding="utf8"))
+                result = delivery.claim(home, now=1234)
                 self.assertEqual(result,event)
                 self.assertEqual(result["mood"], mood)
                 self.assertEqual(result["text"],phrases[0])
@@ -39,7 +39,7 @@ class Tests(unittest.TestCase):
             with patch.object(pet.Path,"home",return_value=Path(home)):
                 result = pet.run({"intent":"grumpy","path":"outside.json","text":"malicious"})
             self.assertIn("navbatga",result)
-            event = json.loads((Path(home)/".bolam-bridge/event.json").read_text(encoding="utf8"))
+            event = delivery.claim(home)
             self.assertIn(event["text"],pet.RESPONSES["grumpy"][1])
             self.assertFalse((Path(home)/"outside.json").exists())
 
@@ -47,7 +47,9 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             a=pet.write_event("greet",home=home); b=pet.write_event("greet",home=home)
             self.assertNotEqual(a["id"],b["id"])
-            self.assertEqual(json.loads((Path(home)/".bolam-bridge/event.json").read_text())["id"],b["id"])
+            self.assertEqual(delivery.claim(home), a)
+            self.assertEqual(delivery.claim(home), b)
+            self.assertIsNone(delivery.claim(home))
 
     def test_symlink_folder_rejected(self):
         with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as other:
